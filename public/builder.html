@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resume Builder & Live Preview – ResumeCraft</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    /* Tab controls for mobile/tablet screens */
+    .view-toggle {
+      display: none;
+      margin-bottom: 1rem;
+      background-color: var(--bg-muted);
+      border-radius: var(--radius-sm);
+      padding: 0.25rem;
+    }
+    .view-tab {
+      flex: 1;
+      padding: 0.5rem;
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: none;
+      background: none;
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+    }
+    .view-tab.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+    @media (max-width: 992px) {
+      .view-toggle { display: flex; }
+      .mobile-hide { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <a href="/" class="nav-brand">
+      <div class="nav-brand-icon">RC</div>
+      <span>ResumeCraft</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/" class="nav-link">Dashboard</a></li>
+      <li><a href="/builder.html" class="nav-link active">Resume Builder</a></li>
+      <li><a href="/analyzer.html" class="nav-link">ATS Analyzer</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button id="saveResumeBtn" class="btn btn-primary btn-sm">💾 Save Resume</button>
+      <button id="printBtn" class="btn btn-secondary btn-sm" title="Open print dialog to save as PDF">🖨 Download PDF</button>
+    </div>
+  </nav>
+
+  <!-- Split Builder Layout -->
+  <div class="container-wide">
+
+    <!-- Mobile View Switcher -->
+    <div class="view-toggle" id="builderTabControls">
+      <button class="view-tab active" id="tabEditorBtn">✏ Editor</button>
+      <button class="view-tab" id="tabPreviewBtn">👁 Live Preview</button>
+    </div>
+
+    <div class="builder-layout">
+
+      <!-- ================= LEFT: FORM EDITOR PANE ================= -->
+      <div class="editor-pane" id="editorPane">
+        
+        <!-- Action Toolbar -->
+        <div class="card" style="padding: 1rem 1.25rem; margin-bottom: 1.25rem;">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+            <div>
+              <span id="currentStatusBadge" class="badge badge-secondary">New Resume</span>
+              <span id="resumeIdDisplay" class="text-muted" style="font-size: 0.8rem; margin-left: 0.5rem;"></span>
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <input type="file" id="builderUploadFileInput" accept=".pdf,.docx,.txt,.md,.json" style="display: none;">
+              <button id="builderUploadBtn" class="btn btn-primary btn-sm" type="button" title="Upload pre-made resume file (PDF, DOCX, TXT, JSON) to auto-fill form">
+                📤 Import Pre-made Resume
+              </button>
+              <button id="demoDataBtn" class="btn btn-secondary btn-sm" type="button">⚡ Demo Data</button>
+              <button id="clearFormBtn" class="btn btn-outline-danger btn-sm" type="button">Clear</button>
+              <button id="analyzeThisBtn" class="btn btn-outline btn-sm" type="button">🎯 Analyze ATS</button>
+            </div>
+          </div>
+        </div>
+
+        <form id="resumeForm">
+
+          <!-- 1. Personal Information -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">1. Personal Information</h2>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="fullName">Full Name <span class="required">*</span></label>
+                <input type="text" id="fullName" class="form-control" placeholder="e.g. John Doe" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="email">Email Address</label>
+                <input type="email" id="email" class="form-control" placeholder="e.g. john@example.com">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="phone">Phone Number</label>
+                <input type="text" id="phone" class="form-control" placeholder="e.g. +1 555-0199">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="location">Location / City</label>
+                <input type="text" id="location" class="form-control" placeholder="e.g. San Francisco, CA">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="linkedIn">LinkedIn URL / Profile</label>
+                <input type="text" id="linkedIn" class="form-control" placeholder="e.g. linkedin.com/in/johndoe">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="gitHub">GitHub URL / Portfolio</label>
+                <input type="text" id="gitHub" class="form-control" placeholder="e.g. github.com/johndoe">
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Professional Summary -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">2. Professional Summary</h2>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <textarea id="summary" class="form-control" style="min-height: 100px;" placeholder="Write a brief 2-4 sentence summary of your career focus, technical expertise, and notable accomplishments..."></textarea>
+              <div class="form-hint">Tip: Highlight your primary technologies and domain focus to improve ATS relevance.</div>
+            </div>
+          </div>
+
+          <!-- 3. Education -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">3. Education</h2>
+              <button type="button" id="addEducationBtn" class="btn btn-secondary btn-sm">+ Add Education</button>
+            </div>
+            <div id="educationContainer">
+              <!-- Dynamically added items -->
+            </div>
+          </div>
+
+          <!-- 4. Skills -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">4. Skills</h2>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" for="skillsInput">Skills (Comma-separated)</label>
+              <input type="text" id="skillsInput" class="form-control" placeholder="e.g. JavaScript, Node.js, Express, MongoDB, REST API, Git, Docker, SQL">
+              <div class="form-hint">Type keywords separated by commas. These will automatically appear as ATS skill tags in the preview.</div>
+            </div>
+          </div>
+
+          <!-- 5. Work Experience -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">5. Work Experience</h2>
+              <button type="button" id="addExperienceBtn" class="btn btn-secondary btn-sm">+ Add Experience</button>
+            </div>
+            <div id="experienceContainer">
+              <!-- Dynamically added items -->
+            </div>
+          </div>
+
+          <!-- 6. Projects -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">6. Projects</h2>
+              <button type="button" id="addProjectBtn" class="btn btn-secondary btn-sm">+ Add Project</button>
+            </div>
+            <div id="projectsContainer">
+              <!-- Dynamically added items -->
+            </div>
+          </div>
+
+          <!-- 7. Certifications -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">7. Certifications</h2>
+              <button type="button" id="addCertBtn" class="btn btn-secondary btn-sm">+ Add Certification</button>
+            </div>
+            <div id="certificationsContainer">
+              <!-- Dynamically added items -->
+            </div>
+          </div>
+
+          <!-- 8. Achievements -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">8. Achievements & Honors</h2>
+              <button type="button" id="addAchievementBtn" class="btn btn-secondary btn-sm">+ Add Achievement</button>
+            </div>
+            <div id="achievementsContainer">
+              <!-- Dynamically added items -->
+            </div>
+          </div>
+
+        </form>
+      </div>
+
+      <!-- ================= RIGHT: LIVE RESUME PREVIEW PANE ================= -->
+      <div class="preview-pane-wrapper" id="previewPane">
+        <div class="preview-toolbar">
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <span style="font-weight: 700; font-size: 0.95rem;">Live ATS Preview</span>
+            <span class="badge badge-success">Real-Time</span>
+          </div>
+          <div style="display: flex; gap: 0.5rem;">
+            <button id="previewPrintBtn" class="btn btn-primary btn-sm">🖨 Print / PDF</button>
+          </div>
+        </div>
+
+        <div class="preview-scroll-container">
+          <!-- The printable sheet -->
+          <div class="resume-sheet" id="resumePreviewSheet">
+            
+            <!-- Header -->
+            <header class="r-header">
+              <h1 class="r-name" id="pFullName">YOUR NAME</h1>
+              <div class="r-contact-line" id="pContactLine">
+                <span id="pEmail" class="r-contact-item">your.email@example.com</span>
+                <span class="r-dot">•</span>
+                <span id="pPhone" class="r-contact-item">+1 555-0100</span>
+                <span class="r-dot">•</span>
+                <span id="pLocation" class="r-contact-item">Location, State</span>
+              </div>
+              <div class="r-contact-line" id="pLinksLine" style="margin-top: 0.2rem;">
+                <span id="pLinkedIn" class="r-contact-item"></span>
+                <span id="pGitHub" class="r-contact-item"></span>
+              </div>
+            </header>
+
+            <!-- Summary Section -->
+            <section class="r-section" id="pSummarySection">
+              <h2 class="r-section-title">Professional Summary</h2>
+              <p class="r-summary-text" id="pSummary">A brief summary of your qualifications and career aspirations will appear here as you type in the editor.</p>
+            </section>
+
+            <!-- Education Section -->
+            <section class="r-section" id="pEducationSection">
+              <h2 class="r-section-title">Education</h2>
+              <div id="pEducationList"></div>
+            </section>
+
+            <!-- Skills Section -->
+            <section class="r-section" id="pSkillsSection">
+              <h2 class="r-section-title">Skills & Technologies</h2>
+              <div class="r-skills-list" id="pSkillsList"></div>
+            </section>
+
+            <!-- Work Experience Section -->
+            <section class="r-section" id="pExperienceSection">
+              <h2 class="r-section-title">Experience</h2>
+              <div id="pExperienceList"></div>
+            </section>
+
+            <!-- Projects Section -->
+            <section class="r-section" id="pProjectsSection">
+              <h2 class="r-section-title">Projects</h2>
+              <div id="pProjectsList"></div>
+            </section>
+
+            <!-- Certifications Section -->
+            <section class="r-section" id="pCertificationsSection">
+              <h2 class="r-section-title">Certifications</h2>
+              <div id="pCertificationsList"></div>
+            </section>
+
+            <!-- Achievements Section -->
+            <section class="r-section" id="pAchievementsSection">
+              <h2 class="r-section-title">Achievements</h2>
+              <ul class="r-list" id="pAchievementsList"></ul>
+            </section>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/builder.js"></script>
+</body>
+</html>

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ATS Resume Analyzer – ResumeCraft</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <a href="/" class="nav-brand">
+      <div class="nav-brand-icon">RC</div>
+      <span>ResumeCraft</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/" class="nav-link">Dashboard</a></li>
+      <li><a href="/builder.html" class="nav-link">Resume Builder</a></li>
+      <li><a href="/analyzer.html" class="nav-link active">ATS Analyzer</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="/builder.html" class="btn btn-outline btn-sm">✏ Resume Builder</a>
+    </div>
+  </nav>
+
+  <!-- Container -->
+  <main class="container">
+
+    <div style="margin-bottom: 1.75rem;">
+      <h1 style="font-size: 2rem; margin-bottom: 0.35rem;">ATS Compatibility Analyzer</h1>
+      <p class="text-muted">
+        Evaluate your resume against target job requirements using transparent scoring and Gemini AI insights.
+      </p>
+    </div>
+
+    <!-- Input Section: Resume & Job Description -->
+    <div class="ats-grid" style="margin-bottom: 2rem;">
+
+      <!-- Card 1: Resume Selection & Upload -->
+      <div class="card" style="margin-bottom: 0;">
+        <div class="card-header">
+          <h2 class="card-title">1. Provide Target Resume</h2>
+          <div style="display: flex; gap: 0.5rem; align-items: center;">
+            <button type="button" id="useDemoResumeBtn" class="btn btn-secondary btn-sm">⚡ Demo Resume</button>
+            <a href="/builder.html" class="btn btn-secondary btn-sm" id="editResumeLink" target="_blank" style="display: none;">✏ Edit in Builder</a>
+          </div>
+        </div>
+
+        <!-- Segmented Mode Tabs: Upload vs Saved -->
+        <div class="segmented-tabs" role="tablist">
+          <button type="button" class="segmented-tab active" id="tabUploadResume" role="tab" aria-selected="true">
+            📁 Upload Pre-made Resume
+          </button>
+          <button type="button" class="segmented-tab" id="tabSavedResume" role="tab" aria-selected="false">
+            💾 Choose Saved Resume
+          </button>
+        </div>
+
+        <!-- TAB PANEL 1: Upload Pre-made Resume -->
+        <div id="panelUploadResume">
+          <!-- Drag-and-Drop Area -->
+          <div class="upload-dropzone" id="resumeDropzone" tabindex="0" role="button" aria-label="Upload resume file">
+            <input type="file" id="resumeFileInput" accept=".pdf,.docx,.txt,.md,.json" style="display: none;">
+            <div class="upload-icon">📄</div>
+            <div class="upload-title">Drop your pre-made resume here, or <span style="color: var(--primary); text-decoration: underline;">browse</span></div>
+            <div class="upload-sub">Supports PDF, Word (.docx), Plain Text (.txt), Markdown (.md), and JSON</div>
+            <div class="upload-formats">
+              <span class="upload-format-badge">.PDF</span>
+              <span class="upload-format-badge">.DOCX</span>
+              <span class="upload-format-badge">.TXT</span>
+              <span class="upload-format-badge">.JSON</span>
+            </div>
+          </div>
+
+          <!-- Upload Progress / Loading -->
+          <div id="uploadProgress" style="display: none; text-align: center; padding: 1.5rem; background: var(--bg-muted); border-radius: var(--radius-sm); margin-top: 0.75rem;">
+            <div class="spinner spinner-dark" style="margin: 0 auto 0.5rem;"></div>
+            <span style="font-weight: 600; font-size: 0.9rem; color: var(--text-main);">Extracting and parsing resume content...</span>
+          </div>
+
+          <!-- Uploaded File Details Banner -->
+          <div id="uploadedFileBanner" class="uploaded-file-banner" style="display: none;">
+            <div class="uploaded-file-info">
+              <span style="font-size: 1.4rem;">📎</span>
+              <div>
+                <strong id="uploadedFileName" style="font-size: 0.9rem; color: var(--text-main);">resume.pdf</strong>
+                <div id="uploadedFileSize" style="font-size: 0.75rem; color: var(--text-muted);">Uploaded & Parsed</div>
+              </div>
+            </div>
+            <div style="display: flex; gap: 0.4rem; align-items: center;">
+              <button type="button" id="saveUploadedToDbBtn" class="btn btn-secondary btn-sm" title="Save this resume into your database library">
+                💾 Save to Library
+              </button>
+              <button type="button" id="replaceFileBtn" class="btn btn-secondary btn-sm" title="Upload a different resume">
+                Replace
+              </button>
+            </div>
+          </div>
+
+          <!-- Toggle: Paste Raw Text -->
+          <div style="margin-top: 0.85rem; text-align: right;">
+            <button type="button" id="togglePasteTextBtn" style="background: none; border: none; color: var(--primary); font-size: 0.825rem; font-weight: 600; cursor: pointer; text-decoration: underline;">
+              Or paste resume text manually
+            </button>
+          </div>
+
+          <!-- Manual Text Box (Collapsible) -->
+          <div id="pasteTextContainer" style="display: none; margin-top: 0.75rem; border-top: 1px dashed var(--border-color); padding-top: 0.75rem;">
+            <label class="form-label" for="manualResumeText">Paste Resume Text</label>
+            <textarea id="manualResumeText" class="form-control" style="min-height: 120px; font-size: 0.85rem;" placeholder="Paste the raw text of your resume here..."></textarea>
+            <div style="display: flex; justify-content: flex-end; margin-top: 0.5rem;">
+              <button type="button" id="parsePastedTextBtn" class="btn btn-secondary btn-sm">Parse Resume Text</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB PANEL 2: Choose Saved Resume -->
+        <div id="panelSavedResume" style="display: none;">
+          <div class="form-group" style="margin-bottom: 0.5rem;">
+            <label class="form-label" for="resumeSelect">Saved Resumes</label>
+            <select id="resumeSelect" class="form-control">
+              <option value="">-- Choose a Saved Resume --</option>
+            </select>
+            <div class="form-hint">Choose any resume saved in your database library.</div>
+          </div>
+
+          <div id="noResumeWarning" style="margin-top: 0.75rem; font-size: 0.85rem; color: var(--text-muted); display: none;">
+            No saved resumes found. Switch to the <strong>Upload</strong> tab above or <a href="/builder.html" style="color: var(--primary); font-weight: 600;">create one in Resume Builder</a>.
+          </div>
+        </div>
+
+        <!-- Active Resume Summary Info Box -->
+        <div id="selectedResumeInfo" style="display: none; background-color: var(--bg-muted); border-radius: var(--radius-sm); padding: 1rem; margin-top: 1rem; border: 1px solid var(--border-color);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.25rem;">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <strong id="selectedResumeName" style="color: var(--text-main);">Candidate Name</strong>
+              <span id="resumeSourceBadge" class="badge badge-secondary" style="font-size: 0.7rem;">Uploaded</span>
+            </div>
+            <span id="selectedSkillsCount" class="badge badge-primary">0 Skills</span>
+          </div>
+          <p id="selectedResumeSummary" class="text-muted line-clamp-2" style="font-size: 0.85rem; margin-bottom: 0; line-height: 1.4;">
+            Summary snippet...
+          </p>
+        </div>
+      </div>
+
+      <!-- Card 2: Job Description Input -->
+      <div class="card" style="margin-bottom: 0;">
+        <div class="card-header">
+          <h2 class="card-title">2. Paste Job Description</h2>
+          <button type="button" id="sampleJdBtn" class="btn btn-secondary btn-sm">Sample Job Description</button>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label class="form-label" for="jobDescription">Target Job Requirements <span class="required">*</span></label>
+          <textarea id="jobDescription" class="form-control" style="min-height: 160px;" placeholder="Paste the job description, required skills, and qualification criteria here..."></textarea>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.35rem;">
+            <span class="form-hint">Paste full role details for best keyword extraction.</span>
+            <span id="charCount" class="text-muted" style="font-size: 0.75rem;">0 chars</span>
+          </div>
+        </div>
+
+        <button type="button" id="analyzeBtn" class="btn btn-primary btn-lg" style="width: 100%;">
+          <span>🎯 Analyze Resume Compatibility</span>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Loading State -->
+    <div id="loadingIndicator" style="display: none; text-align: center; padding: 3rem 1rem;">
+      <div class="spinner spinner-dark" style="width: 32px; height: 32px; border-width: 3px; margin: 0 auto 1rem;"></div>
+      <h3 style="font-size: 1.15rem; margin-bottom: 0.35rem;">Analyzing ATS Alignment...</h3>
+      <p class="text-muted" style="font-size: 0.9rem;">
+        Extracting domain keywords, computing 5-factor deterministic metrics, and querying Gemini AI.
+      </p>
+    </div>
+
+    <!-- ================= ATS ANALYSIS RESULTS DASHBOARD ================= -->
+    <section id="resultsSection" style="display: none;">
+
+      <!-- Notice Banner -->
+      <div id="engineNoticeBanner" style="background-color: var(--primary-light); border: 1px solid var(--primary-border); border-radius: var(--radius-sm); padding: 0.75rem 1rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; font-size: 0.88rem;">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span style="font-size: 1.1rem;">🤖</span>
+          <span id="engineNoticeText" style="color: var(--text-main); font-weight: 500;">
+            Analysis powered by Google Gemini AI with transparent ATS scoring.
+          </span>
+        </div>
+        <span class="badge badge-primary" id="engineBadge">Gemini 2.5 Flash</span>
+      </div>
+
+      <div class="ats-grid">
+
+        <!-- Score & Metrics Card -->
+        <div class="card" style="margin-bottom: 0;">
+          <div class="card-header">
+            <h2 class="card-title">Estimated ATS Compatibility</h2>
+            <span id="scoreRatingBadge" class="badge badge-success">Strong Match</span>
+          </div>
+
+          <!-- Circular Score Display -->
+          <div class="score-circle-wrapper">
+            <svg class="score-circle-svg" width="150" height="150" viewBox="0 0 120 120">
+              <circle class="score-circle-bg" cx="60" cy="60" r="50"></circle>
+              <circle id="scoreProgressCircle" class="score-circle-bar" cx="60" cy="60" r="50"
+                      stroke-dasharray="314.159" stroke-dashoffset="314.159"></circle>
+            </svg>
+            <div class="score-number">
+              <span id="scoreValue">0</span>
+              <div class="score-max">/ 100</div>
+            </div>
+          </div>
+
+          <div style="text-align: center; margin-bottom: 1.25rem;">
+            <div style="font-size: 0.9rem; color: var(--text-muted);">
+              Keyword Match: <strong id="keywordMatchVal" style="color: var(--text-main);">0%</strong>
+            </div>
+          </div>
+
+          <!-- 5-Metric Breakdown Grid -->
+          <h4 style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); margin-bottom: 0.75rem;">
+            Transparent Scoring Breakdown
+          </h4>
+          <div class="metrics-breakdown-grid">
+            <div class="metric-box">
+              <div class="metric-val" id="mKeyword">0 / 40</div>
+              <div class="metric-lbl">Keyword Match (40%)</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val" id="mRelevance">0 / 20</div>
+              <div class="metric-lbl">JD Relevance (20%)</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val" id="mCompleteness">0 / 20</div>
+              <div class="metric-lbl">Completeness (20%)</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val" id="mStructure">0 / 10</div>
+              <div class="metric-lbl">Structure (10%)</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val" id="mSkills">0 / 10</div>
+              <div class="metric-lbl">Skills Coverage (10%)</div>
+            </div>
+          </div>
+
+          <!-- Overall Summary Feedback -->
+          <div style="background-color: var(--bg-muted); border-radius: var(--radius-sm); padding: 1rem; border: 1px solid var(--border-color);">
+            <h4 style="font-size: 0.9rem; margin-bottom: 0.35rem; color: var(--text-main);">Recruiter / Evaluator Summary:</h4>
+            <p id="analysisSummary" style="font-size: 0.88rem; color: var(--text-body); margin-bottom: 0; line-height: 1.5;"></p>
+          </div>
+        </div>
+
+        <!-- Right Side: Keywords & Suggestions -->
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+
+          <!-- Matched & Missing Keywords Card -->
+          <div class="card" style="margin-bottom: 0;">
+            <div class="card-header">
+              <h2 class="card-title">Keywords Analysis</h2>
+            </div>
+
+            <!-- Matched Keywords -->
+            <div style="margin-bottom: 1.25rem;">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span style="font-size: 0.85rem; font-weight: 600; color: var(--success);">✓ Matched Keywords</span>
+                <span id="matchedCount" class="badge badge-success">0</span>
+              </div>
+              <div id="matchedKeywordsContainer" class="tags-cloud">
+                <!-- Matched tags -->
+              </div>
+            </div>
+
+            <!-- Missing Keywords -->
+            <div>
+              <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span style="font-size: 0.85rem; font-weight: 600; color: var(--warning);">⚠ Missing / Recommended Keywords</span>
+                <span id="missingCount" class="badge badge-warning">0</span>
+              </div>
+              <div id="missingKeywordsContainer" class="tags-cloud">
+                <!-- Missing tags -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Actionable Suggestions Card -->
+          <div class="card" style="margin-bottom: 0;">
+            <div class="card-header">
+              <h2 class="card-title">Resume Improvement Suggestions</h2>
+            </div>
+            <p class="text-muted" style="font-size: 0.825rem; margin-bottom: 0.5rem;">
+              Non-fabricating recommendations to improve ATS visibility and recruiter clarity:
+            </p>
+            <ul id="suggestionsList" class="suggestions-list">
+              <!-- Rendered suggestions -->
+            </ul>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Skills Comparison Table / Card -->
+      <div class="card" style="margin-top: 1.5rem; margin-bottom: 1.5rem;">
+        <div class="card-header">
+          <h2 class="card-title">Skills Comparison</h2>
+        </div>
+        <div class="form-row">
+          <div>
+            <h4 style="font-size: 0.88rem; color: var(--text-main); margin-bottom: 0.5rem;">Key Technologies Found in Job Description</h4>
+            <div id="skillsJDContainer" class="tags-cloud"></div>
+          </div>
+          <div>
+            <h4 style="font-size: 0.88rem; color: var(--text-main); margin-bottom: 0.5rem;">Skills Identified in Candidate Resume</h4>
+            <div id="skillsResumeContainer" class="tags-cloud"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Disclaimer Alert -->
+      <div style="background-color: #f1f5f9; border: 1px solid #cbd5e1; border-radius: var(--radius-sm); padding: 0.85rem 1.25rem; font-size: 0.825rem; color: var(--text-muted); line-height: 1.45;">
+        <strong>Educational Notice:</strong> This ATS score is a transparent estimated compatibility metric calculated based on industry keyword matching, technical relevance, and section completeness. It is designed to guide resume optimization and does not represent a proprietary pass/fail guarantee for any specific employer's hiring process.
+      </div>
+
+    </section>
+
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/analyzer.js"></script>
+</body>
+</html>

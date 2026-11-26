@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ResumeCraft – Resume Builder & ATS Analyzer</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <a href="/" class="nav-brand">
+      <div class="nav-brand-icon">RC</div>
+      <span>ResumeCraft</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/" class="nav-link active">Dashboard</a></li>
+      <li><a href="/builder.html" class="nav-link">Resume Builder</a></li>
+      <li><a href="/analyzer.html" class="nav-link">ATS Analyzer</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="/builder.html" class="btn btn-primary btn-sm">+ Create Resume</a>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <main class="container">
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <span class="hero-badge">✦ Full-Stack Resume Builder & ATS Engine</span>
+      <h1 class="hero-title">Build ATS-Optimized Resumes & Boost Job Matches</h1>
+      <p class="hero-desc">
+        Craft modern, recruiter-ready resumes with live side-by-side preview, calculate transparent ATS compatibility scores against target job descriptions, and export clean PDFs.
+      </p>
+      <div class="hero-cta-group">
+        <a href="/builder.html" class="btn btn-primary btn-lg">Create New Resume</a>
+        <a href="/analyzer.html" class="btn btn-outline btn-lg">Run ATS Analyzer</a>
+      </div>
+    </section>
+
+    <!-- System Status Bar -->
+    <div class="status-bar" id="statusBar">
+      <div class="status-group">
+        <div class="status-indicator">
+          <span class="status-dot online" id="dbDot"></span>
+          <span id="dbStatusText">Checking Database...</span>
+        </div>
+        <div class="status-indicator">
+          <span class="status-dot online" id="aiDot"></span>
+          <span id="aiStatusText">Checking Gemini AI...</span>
+        </div>
+      </div>
+      <div>
+        <span class="text-muted" style="font-size: 0.8rem;">Transparent 5-Factor Scoring System</span>
+      </div>
+    </div>
+
+    <!-- Saved Resumes Section -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Saved Resumes</h2>
+          <p class="text-muted" style="font-size: 0.85rem; margin-top: 0.2rem;">
+            Access, edit, analyze, or print your saved resumes stored in MongoDB.
+          </p>
+        </div>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <input type="file" id="dashboardUploadInput" accept=".pdf,.docx,.txt,.md,.json" style="display: none;">
+          <button id="dashboardUploadBtn" class="btn btn-outline btn-sm" title="Upload pre-made resume (PDF, DOCX, TXT, JSON)">
+            📤 Upload Resume
+          </button>
+          <button id="loadSampleBtn" class="btn btn-secondary btn-sm" title="Quickly create a demo resume for testing and viva presentation">
+            ⚡ Quick Demo Resume
+          </button>
+          <a href="/builder.html" class="btn btn-primary btn-sm">+ New Resume</a>
+        </div>
+      </div>
+
+      <!-- Resumes Container -->
+      <div id="resumesContainer">
+        <!-- Rendered dynamically by dashboard.js -->
+        <div style="text-align: center; padding: 2rem;">
+          <div class="spinner spinner-dark" style="margin: 0 auto 0.75rem;"></div>
+          <p class="text-muted">Loading saved resumes...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Features Grid -->
+    <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-top: 2rem;">
+      <div class="card" style="margin-bottom: 0;">
+        <div style="font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--primary);">📋</div>
+        <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">Standard ATS Layout</h3>
+        <p class="text-muted" style="font-size: 0.88rem;">
+          Clean single-column structure ensuring text, dates, and skills parse correctly on modern applicant tracking systems without table distortion.
+        </p>
+      </div>
+
+      <div class="card" style="margin-bottom: 0;">
+        <div style="font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--primary);">🎯</div>
+        <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">Transparent ATS Scoring</h3>
+        <p class="text-muted" style="font-size: 0.88rem;">
+          Weighted 5-metric scoring formula: Keyword Match (40%), Relevance (20%), Completeness (20%), Structure (10%), Skills Coverage (10%).
+        </p>
+      </div>
+
+      <div class="card" style="margin-bottom: 0;">
+        <div style="font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--primary);">🤖</div>
+        <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">Gemini AI Guidance</h3>
+        <p class="text-muted" style="font-size: 0.88rem;">
+          Constructive, non-fabricating suggestions ("Consider adding...") to align your real experience with the job role.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>
