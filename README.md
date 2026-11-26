@@ -140,23 +140,4 @@ Open your browser and navigate to:
 
 ---
 
-## 🎓 Viva & Project Presentation Guide
 
-### Common Viva Questions & Answers:
-
-1. **Why use a single-column layout for the resume?**
-   *Answer*: Many traditional Applicant Tracking Systems (ATS) read resumes top-to-bottom and can get confused by multi-column tables, text boxes, and complex graphics. A clean single-column semantic structure guarantees high readability for both automated parsers and human recruiters.
-
-2. **How does the ATS scoring algorithm work?**
-   *Answer*: It uses a transparent 5-factor weighted formula rather than an opaque black box:
-   - 40% Keyword & Technical Skill Match
-   - 20% Job Description Relevance & Term Frequency
-   - 20% Resume Section Completeness
-   - 10% Action Verbs & Structural Formatting
-   - 10% Skills Coverage & Depth
-
-3. **How is the Gemini API integrated?**
-   *Answer*: The backend queries Gemini 2.5 Flash using structured JSON output. Gemini evaluates qualitative alignment, checks for missing technical nuances, and produces constructive suggestions phrased as "Consider adding...". If Gemini is unreachable or unconfigured, the system gracefully falls back to deterministic analysis.
-
-4. **How does PDF export work without external dependencies?**
-   *Answer*: We utilize CSS `@media print` rules. When the user clicks "Download / Print PDF", `window.print()` triggers the browser's native print engine. The CSS isolates the resume sheet, hides UI elements, and formats the output into standard A4 printable PDF pages.
